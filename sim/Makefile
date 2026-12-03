@@ -13,6 +13,7 @@ SIM_DIR  = .
 YML_FILE = $(IP_DIR)/src_files.yml
 TOP_TB   = udma_gcd_top_tb
 TB_SRCS  = $(IP_DIR)/rtl/testbench/udma_gcd_top_tb.sv
+WAVE_DO  = $(SIM_DIR)/wave.do
 
 # Extract file paths from src_files.yml and prefix with $(IP_DIR)/
 RTL_SRCS := $(shell python3 -c 'import re, pathlib; txt = pathlib.Path("$(YML_FILE)").read_text(); m = re.search(r"files\s*:\s*\[(.*?)\]", txt, re.S); print(" ".join(f"$(IP_DIR)/{x.strip()}" for x in m.group(1).split(",") if x.strip()))')
@@ -47,9 +48,13 @@ compile: $(LIB_PATH)
 sim: compile
 	$(VSIM) $(VSIM_FLAGS) $(LIB_NAME).$(TOP_TB)
 
-# Interactive GUI simulation (loads design; add waves and run manually in GUI)
+# Interactive GUI simulation (loads wave.do if present; wait for manual Run)
 gui: compile
-	$(VSIM) -gui -modelsimini $(INI_PATH) -l $(LOG_PATH) -wlf $(WLF_PATH) $(LIB_NAME).$(TOP_TB) &
+	@if [ -f "$(WAVE_DO)" ]; then \
+		$(VSIM) -gui -modelsimini $(INI_PATH) -l $(LOG_PATH) -wlf $(WLF_PATH) -do "do wave.do" $(LIB_NAME).$(TOP_TB) & \
+	else \
+		$(VSIM) -gui -modelsimini $(INI_PATH) -l $(LOG_PATH) -wlf $(WLF_PATH) $(LIB_NAME).$(TOP_TB) & \
+	fi
 
 clean:
 	rm -rf $(LIB_PATH) $(INI_PATH) $(LOG_PATH) $(WLF_PATH) $(SIM_DIR)/wlft* $(SIM_DIR)/*.vstf

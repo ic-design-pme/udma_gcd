@@ -1,5 +1,6 @@
 udma_gcd:
   files: [
-    rtl/module/udma_gcd_reg_if.sv,
     rtl/module/udma_gcd_top.sv,
+    rtl/module/udma_gcd_reg_if.sv,
+    rtl/module/gcd_core.v,
   ]

@@ -23,7 +23,14 @@ module udma_gcd_reg_if
         input  logic                      cfg_valid_i,
         input  logic                      cfg_rwn_i,
         output logic               [31:0] cfg_data_o,
-        output logic                      cfg_ready_o
+        output logic                      cfg_ready_o,
+
+        output logic                      gcd_start_o,
+        output logic               [31:0] gcd_data_a_o,
+        output logic               [31:0] gcd_data_b_o,
+        input  logic                      gcd_ready_i,
+        input  logic                      gcd_done_i,
+        input  logic               [31:0] gcd_data_r_i
     );
 
     logic                [4:0] s_wr_addr;
@@ -32,6 +39,8 @@ module udma_gcd_reg_if
     logic               [31:0] r_gcd_data_a;
     logic               [31:0] r_gcd_data_b;
     logic               [31:0] r_gcd_data_r;
+
+    logic                      r_start;
 
     assign s_wr_addr = (cfg_valid_i & ~cfg_rwn_i) ? cfg_addr_i : 5'h0;
     assign s_rd_addr = (cfg_valid_i &  cfg_rwn_i) ? cfg_addr_i : 5'h0;
@@ -42,7 +51,8 @@ module udma_gcd_reg_if
         begin
             r_gcd_data_a <= 'h0;
             r_gcd_data_b <= 'h0;
-            r_gcd_data_r <= 'h888;
+            r_gcd_data_r <= 'h0;
+            r_start <= 0;
         end
         else
         begin
@@ -53,7 +63,18 @@ module udma_gcd_reg_if
                         r_gcd_data_a <= cfg_data_i;
                     `REG_DATA_B:
                         r_gcd_data_b <= cfg_data_i;
+                    `REG_GCD_CFG:
+                        r_start <= 1;
                 endcase
+            end
+            else
+            begin
+                r_start <= 0;
+            end
+
+            if (gcd_done_i)
+            begin
+                r_gcd_data_r <= gcd_data_r_i;
             end
         end
     end //always
@@ -62,6 +83,8 @@ module udma_gcd_reg_if
     begin
         cfg_data_o = 32'h0;
         case (s_rd_addr)
+            `REG_GCD_CFG:
+                cfg_data_o = {31'd0, gcd_ready_i};
             `REG_DATA_R:
                 cfg_data_o = r_gcd_data_r;
             default:
@@ -70,5 +93,9 @@ module udma_gcd_reg_if
     end
 
     assign cfg_ready_o  = 1'b1;
+
+    assign gcd_start_o = r_start;
+    assign gcd_data_a_o = r_gcd_data_a;
+    assign gcd_data_b_o = r_gcd_data_b;
 
 endmodule

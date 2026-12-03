@@ -50,12 +50,60 @@ module udma_gcd_top_tb();
         cfg_data_i = 0;
         cfg_addr_i = 0;
         cfg_valid_i = 0;
-        cfg_rwn_i = 0;
+        cfg_rwn_i = 1;
 
         rstn = 0;
         #(T_soc*10);
         rstn = 1;
         #(T_soc*10);
+
+        apb_udma_cfg_write(5'b01000, 32'd35);
+        apb_udma_cfg_write(5'b01001, 32'd25);
+        apb_udma_cfg_write(5'b01010, 0);
+        #(T_soc*100);
+        apb_udma_cfg_read(5'b01011);
+
+        apb_udma_cfg_write(5'b01000, 32'd128);
+        apb_udma_cfg_write(5'b01001, 32'd8);
+        apb_udma_cfg_write(5'b01010, 0);
+        #(T_soc*100);
+        apb_udma_cfg_read(5'b01011);
+
+        #(T_soc*100);
+
+        $stop;
     end
+
+    task apb_udma_cfg_write;
+        input [4:0] cfg_addr;
+        input [31:0] cfg_data; 
+        begin
+            cfg_addr_i = cfg_addr;
+            cfg_data_i = cfg_data;
+            cfg_rwn_i = 0;
+            #T_soc;
+            cfg_valid_i = 1;
+            #T_soc;
+            cfg_addr_i = 0;
+            cfg_data_i = 0;
+            cfg_rwn_i = 1;
+            cfg_valid_i = 0;
+            #T_soc;
+        end
+    endtask
+
+    task apb_udma_cfg_read;
+        input [31:0] cfg_addr;
+        begin
+            cfg_addr_i = cfg_addr;
+            cfg_rwn_i = 1;
+            #T_soc;
+            cfg_valid_i = 1;
+            #T_soc;
+            cfg_addr_i = 0;
+            cfg_valid_i = 0;
+            #T_soc;
+        end
+    endtask
 
 endmodule
