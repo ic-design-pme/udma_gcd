@@ -26,6 +26,9 @@ module udma_gcd_reg_if
         output logic                      cfg_ready_o
     );
 
+    logic                [4:0] s_wr_addr;
+    logic                [4:0] s_rd_addr;
+    
     logic               [31:0] r_gcd_data_a;
     logic               [31:0] r_gcd_data_b;
     logic               [31:0] r_gcd_data_r;
