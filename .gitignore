@@ -1,0 +1,4 @@
+# Ignore all generated simulation files in sim/, except Makefile and wave.do
+sim/*
+!sim/Makefile
+!sim/wave.do
