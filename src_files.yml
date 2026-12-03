@@ -1,0 +1,5 @@
+axi_gcd:
+  files: [
+    rtl/udma_gcd_reg_if.sv,
+    rtl/udma_gcd_top.sv,
+  ]
